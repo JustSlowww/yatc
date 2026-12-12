@@ -1,6 +1,10 @@
 package yatc
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/JustSlowww/yatc/v1/Bencode"
+)
 
 type Config struct {
 	DownloadDirectory string
@@ -21,6 +25,11 @@ func NewClient(cfg Config) (*Client, error) {
 	}, nil
 }
 
-func (c *Client) AddTorrent(path string) {
+func (c *Client) AddTorrent(path string) (*Bencode.Torrent, error) {
+	decode, err := Bencode.Decode(path)
+	if err != nil {
+		return nil, err
+	}
 	fmt.Println(path)
+	return decode, nil
 }

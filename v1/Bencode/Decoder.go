@@ -1,16 +1,40 @@
 package Bencode
 
-import "os"
-import bencode "github.com/jackpal/bencode-go"
+import (
+	"os"
 
-func Decode(path string) {
-	Reader, err := os.Open(path)
+	"github.com/jackpal/bencode-go"
+)
+
+type FileEntry struct {
+	Length int      `bencode:"length"`
+	Path   []string `bencode:"path"`
+}
+
+type info struct {
+	Name         string      `bencode:"name"`
+	Length       int         `bencode:"length"`
+	FileEntry    []FileEntry `bencode:"files"`
+	PiecesLength int         `bencode:"piece length"`
+	Pieces       string      `bencode:"pieces"`
+}
+
+type Torrent struct {
+	Announce string `bencode:"announce"`
+	Encoding string `bencode:"encoding"`
+	Info     info   `bencode:"info"`
+}
+
+func Decode(path string) (*Torrent, error) {
+	var t *Torrent
+	file, err := os.Open(path)
 	if err != nil {
-		return
+		return nil, err
 	}
-	defer Reader.Close()
-	_, err = bencode.Decode(Reader)
+	defer file.Close()
+	err = bencode.Unmarshal(file, &t)
 	if err != nil {
-		return
+		return nil, err
 	}
+	return t, nil
 }
