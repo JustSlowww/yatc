@@ -11,22 +11,22 @@ type FileEntry struct {
 	Path   []string `bencode:"path"`
 }
 
-type info struct {
-	Name         string      `bencode:"name"`
-	Length       int         `bencode:"length"`
-	FileEntry    []FileEntry `bencode:"files"`
-	PiecesLength int         `bencode:"piece length"`
-	Pieces       string      `bencode:"pieces"`
+type Info struct {
+	Name   string `bencode:"name"`
+	Length int    `bencode:"length"`
+	// FileEntry    []FileEntry `bencode:"files"`
+	PiecesLength int    `bencode:"piece length"`
+	Pieces       string `bencode:"pieces"`
 }
 
 type Torrent struct {
-	Announce string `bencode:"announce"`
-	Encoding string `bencode:"encoding"`
-	Info     info   `bencode:"info"`
+	Announce string             `bencode:"announce"`
+	Encoding string             `bencode:"encoding"`
+	Info     bencode.RawMessage `bencode:"info"`
 }
 
 func Decode(path string) (*Torrent, error) {
-	var t *Torrent
+	var t Torrent
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -36,5 +36,5 @@ func Decode(path string) (*Torrent, error) {
 	if err != nil {
 		return nil, err
 	}
-	return t, nil
+	return &t, nil
 }

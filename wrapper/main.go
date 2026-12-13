@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"strconv"
 
 	tc "github.com/JustSlowww/yatc/v1"
 )
@@ -13,19 +12,31 @@ func main() {
 		DownloadDirectory: "C:/Users/SlowOnARocket/Downloads/",
 		MaxPeers:          512,
 		ListenPort:        10000,
-	}) // _ is client
+	})
 	if err != nil {
-		log.Println(err.Error())
+		log.Println("Failed to create a new client: " + err.Error())
 		return
 	}
-	t, err := c.AddTorrent("C:/Users/SlowOnARocket/Downloads/obs.torrent")
+	id, err := c.GeneratePeerId()
 	if err != nil {
-		fmt.Println(err.Error())
+		log.Println("GenPeerID error: " + err.Error())
 		return
 	}
-	fmt.Println("Pieces Length: " + strconv.Itoa(t.Info.PiecesLength))
-	fmt.Println("Name: " + t.Info.Name)
-	fmt.Println("Length: " + strconv.Itoa(t.Info.Length))
-	fmt.Printf("File Entries: %v", t.Info.FileEntry)
-
+	t, err := c.AddTorrent("C:\\Users\\SlowOnARocket\\Downloads\\LO.torrent")
+	if err != nil {
+		log.Println("AddTorrent Error: " + err.Error())
+		return
+	}
+	torrent, err := c.BencodeToTorrent(t)
+	if err != nil {
+		log.Println("BencodeToTorrent Error: " + err.Error())
+		return
+	}
+	peers, err := torrent.GetPeers(id, int16(6883))
+	if err != nil {
+		log.Println("Get Peers Error: " + err.Error())
+		return
+	}
+	fmt.Println(peers.Interval)
+	fmt.Println(peers.PeerList)
 }
